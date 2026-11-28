@@ -2664,8 +2664,8 @@ const subjectsData = {
     }
   ]
 };
-      // ============================================================
-// UI & PORTAL INTERACTION LOGIC (SHOWS QUESTION NUMBER)
+  // ============================================================
+// UI & PORTAL INTERACTION LOGIC (WITH TOTAL QUESTION COUNTS)
 // ============================================================
 
 const menuToggle = document.getElementById("menuToggle");
@@ -2691,15 +2691,44 @@ const subjectNames = {
   gk: "सामान्य ज्ञान (GK)"
 };
 
-// प्रश्न नंबर के साथ प्रश्न रेंडर करें
+// 1. Sidebar Menu mein har section ke total questions update karne ka function
+function updateSidebarCounts() {
+  navItems.forEach((item) => {
+    const key = item.dataset.subject;
+    if (key && subjectsData[key]) {
+      const count = subjectsData[key].length;
+      const baseName = subjectNames[key] || item.textContent.trim();
+      // Menu button mein naam aur count badge set karein
+      item.innerHTML = `
+        <span>${baseName}</span>
+        <span class="menu-count-badge">${count}</span>
+      `;
+    }
+  });
+}
+
+// 2. Home Page par questions aur total count render karein
 function renderQuestions(subjectKey) {
   currentSubjectKey = subjectKey;
-  currentSubjectTitle.textContent = subjectNames[subjectKey] || "प्रश्न संग्रह";
+  const list = subjectsData[subjectKey] || [];
+  const totalCount = list.length;
+
+  // Home page ke main heading mein subject name ke sath total questions dikhayein
+  const titleText = subjectNames[subjectKey] || "प्रश्न संग्रह";
+  currentSubjectTitle.innerHTML = `
+    ${titleText} 
+    <span class="header-count-badge">(कुल प्रश्न: ${totalCount})</span>
+  `;
+
+  // Jump input ke placeholder mein bhi max limit dikhayein (Bonus UX)
+  if (jumpInput) {
+    jumpInput.max = totalCount;
+    jumpInput.placeholder = `1 - ${totalCount}`;
+  }
+
   questionsContainer.innerHTML = "";
 
-  const list = subjectsData[subjectKey] || [];
-
-  if (list.length === 0) {
+  if (totalCount === 0) {
     questionsContainer.innerHTML =
       "<p style='text-align:center; padding:2rem; color:var(--text-secondary);'>इस विषय के प्रश्न जल्द ही जोड़े जाएंगे।</p>";
     return;
@@ -2711,7 +2740,6 @@ function renderQuestions(subjectKey) {
     card.className = "question-card";
     card.id = `q-${qNum}`;
 
-    // यदि q.title में पहले से प्रश्न नंबर नहीं है तो "प्रश्न <नंबर>." जोड़ें, अन्यथा q.title दिखाएँ
     const hasNumberPrefix = /^(प्रश्न|question)\s*\d+/i.test((q.title || "").trim());
     const numberBadgeText =
       subjectKey === "english" ? `Q.${qNum}` : `प्रश्न ${qNum}`;
@@ -2833,6 +2861,8 @@ jumpInput.addEventListener("keypress", (e) => {
   }
 });
 
+// Page load hote hi menu counts aur default section render karein
 document.addEventListener("DOMContentLoaded", () => {
+  updateSidebarCounts();
   renderQuestions("cdp");
 });
