@@ -2712,6 +2712,12 @@ function renderQuestions(subjectKey) {
   currentSubjectKey = subjectKey;
   const list = subjectsData[subjectKey] || [];
   const totalCount = list.length;
+      // Badge mein sirf number (1, 2... ya Q.1) aur title mein poora text ek hi baar
+    const badgeLabel = subjectKey === "english" ? `Q.${qNum}` : `${qNum}`;
+    const displayTitle = hasNumberPrefix
+      ? rawTitle
+      : `प्रश्न ${qNum}. ${rawTitle}`.trim();
+
 
   // Home page ke main heading mein subject name ke sath total questions dikhayein
   const titleText = subjectNames[subjectKey] || "प्रश्न संग्रह";
@@ -2769,10 +2775,11 @@ function renderQuestions(subjectKey) {
       .join("");
 
     card.innerHTML = `
-      <div class="q-header">
-        <span class="q-num-badge">${numberBadgeText}</span>
-        <span class="q-title-text">${displayHeader}</span>
+            <div class="q-header">
+        <span class="q-num-badge">${badgeLabel}</span>
+        <span class="q-title-text">${displayTitle}</span>
       </div>
+
       <div class="q-text"></div>
       ${tableHTML}
       <div class="q-options">
