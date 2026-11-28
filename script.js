@@ -2664,9 +2664,8 @@ const subjectsData = {
     }
   ]
 };
-
-// ============================================================
-// UI & PORTAL INTERACTION LOGIC (WITHOUT `id` DEPENDENCY)
+      // ============================================================
+// UI & PORTAL INTERACTION LOGIC (SHOWS QUESTION NUMBER)
 // ============================================================
 
 const menuToggle = document.getElementById("menuToggle");
@@ -2692,6 +2691,7 @@ const subjectNames = {
   gk: "सामान्य ज्ञान (GK)"
 };
 
+// प्रश्न नंबर के साथ प्रश्न रेंडर करें
 function renderQuestions(subjectKey) {
   currentSubjectKey = subjectKey;
   currentSubjectTitle.textContent = subjectNames[subjectKey] || "प्रश्न संग्रह";
@@ -2710,6 +2710,14 @@ function renderQuestions(subjectKey) {
     const card = document.createElement("article");
     card.className = "question-card";
     card.id = `q-${qNum}`;
+
+    // यदि q.title में पहले से प्रश्न नंबर नहीं है तो "प्रश्न <नंबर>." जोड़ें, अन्यथा q.title दिखाएँ
+    const hasNumberPrefix = /^(प्रश्न|question)\s*\d+/i.test((q.title || "").trim());
+    const numberBadgeText =
+      subjectKey === "english" ? `Q.${qNum}` : `प्रश्न ${qNum}`;
+    const displayHeader = hasNumberPrefix
+      ? q.title
+      : `${numberBadgeText}. ${q.title || ""}`.trim();
 
     let tableHTML = "";
     if (q.table) {
@@ -2733,7 +2741,10 @@ function renderQuestions(subjectKey) {
       .join("");
 
     card.innerHTML = `
-      <div class="q-header">${q.title}</div>
+      <div class="q-header">
+        <span class="q-num-badge">${numberBadgeText}</span>
+        <span class="q-title-text">${displayHeader}</span>
+      </div>
       <div class="q-text"></div>
       ${tableHTML}
       <div class="q-options">
@@ -2746,7 +2757,6 @@ function renderQuestions(subjectKey) {
       </div>
     `;
 
-    // `\n` को सुरक्षित रूप से `<br>` में बदलें
     card.querySelector(".q-text").innerHTML = q.text.replace(/\n/g, "<br>");
 
     questionsContainer.appendChild(card);
