@@ -361,3 +361,32 @@ body {
     justify-content: flex-end;
   }
 }
+
+/* Sidebar Menu Button Alignment & Count Badge */
+.nav-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.menu-count-badge {
+  background-color: rgba(128, 128, 128, 0.2);
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+
+.nav-item.active .menu-count-badge {
+  background-color: rgba(255, 255, 255, 0.25);
+  color: inherit;
+}
+
+/* Home Page Header Count Style */
+.header-count-badge {
+  font-size: 0.95rem;
+  font-weight: normal;
+  opacity: 0.85;
+  margin-left: 6px;
+}
