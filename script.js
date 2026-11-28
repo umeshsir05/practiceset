@@ -1,4 +1,3 @@
-
 // ============================================================
 // ALL SUBJECTS QUESTIONS RECTIFIED DATABASE (WITHOUT `id`)
 // ============================================================
@@ -2664,7 +2663,8 @@ const subjectsData = {
     }
   ]
 };
-  // ============================================================
+
+// ============================================================
 // UI & PORTAL INTERACTION LOGIC (WITH TOTAL QUESTION COUNTS)
 // ============================================================
 
@@ -2698,7 +2698,6 @@ function updateSidebarCounts() {
     if (key && subjectsData[key]) {
       const count = subjectsData[key].length;
       const baseName = subjectNames[key] || item.textContent.trim();
-      // Menu button mein naam aur count badge set karein
       item.innerHTML = `
         <span>${baseName}</span>
         <span class="menu-count-badge">${count}</span>
@@ -2712,21 +2711,13 @@ function renderQuestions(subjectKey) {
   currentSubjectKey = subjectKey;
   const list = subjectsData[subjectKey] || [];
   const totalCount = list.length;
-      // Badge mein sirf number (1, 2... ya Q.1) aur title mein poora text ek hi baar
-    const badgeLabel = subjectKey === "english" ? `Q.${qNum}` : `${qNum}`;
-    const displayTitle = hasNumberPrefix
-      ? rawTitle
-      : `प्रश्न ${qNum}. ${rawTitle}`.trim();
 
-
-  // Home page ke main heading mein subject name ke sath total questions dikhayein
   const titleText = subjectNames[subjectKey] || "प्रश्न संग्रह";
   currentSubjectTitle.innerHTML = `
     ${titleText} 
     <span class="header-count-badge">(कुल प्रश्न: ${totalCount})</span>
   `;
 
-  // Jump input ke placeholder mein bhi max limit dikhayein (Bonus UX)
   if (jumpInput) {
     jumpInput.max = totalCount;
     jumpInput.placeholder = `1 - ${totalCount}`;
@@ -2746,16 +2737,17 @@ function renderQuestions(subjectKey) {
     card.className = "question-card";
     card.id = `q-${qNum}`;
 
-    const hasNumberPrefix = /^(प्रश्न|question)\s*\d+/i.test((q.title || "").trim());
-    const numberBadgeText =
-      subjectKey === "english" ? `Q.${qNum}` : `प्रश्न ${qNum}`;
-    const displayHeader = hasNumberPrefix
-      ? q.title
-      : `${numberBadgeText}. ${q.title || ""}`.trim();
+    const rawTitle = (q.title || "").trim();
+    const hasNumberPrefix = /^(प्रश्न|question)\s*\d+/i.test(rawTitle);
+
+    const badgeLabel = subjectKey === "english" ? `Q.${qNum}` : `${qNum}`;
+    const displayTitle = hasNumberPrefix
+      ? rawTitle
+      : `प्रश्न ${qNum}. ${rawTitle}`.trim();
 
     let tableHTML = "";
     if (q.table) {
-      const rowsHTML = q.table.rows
+      const rowsHTML = (q.table.rows || [])
         .map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`)
         .join("");
       tableHTML = `
@@ -2770,16 +2762,15 @@ function renderQuestions(subjectKey) {
       `;
     }
 
-    const optionsHTML = q.options
+    const optionsHTML = (q.options || [])
       .map((opt) => `<div class="option-item">${opt}</div>`)
       .join("");
 
     card.innerHTML = `
-            <div class="q-header">
+      <div class="q-header">
         <span class="q-num-badge">${badgeLabel}</span>
         <span class="q-title-text">${displayTitle}</span>
       </div>
-
       <div class="q-text"></div>
       ${tableHTML}
       <div class="q-options">
@@ -2787,12 +2778,12 @@ function renderQuestions(subjectKey) {
       </div>
       <button class="ans-toggle-btn" type="button" onclick="toggleAnswer(${qNum})">उत्तर देखें / छुपाएं</button>
       <div class="ans-box" id="ans-${qNum}">
-        <strong>उत्तर:</strong> ${q.answer}
+        <strong>उत्तर:</strong> ${q.answer || ""}
         ${q.explanation ? `<br><strong>स्पष्टीकरण:</strong> ${q.explanation}` : ""}
       </div>
     `;
 
-    card.querySelector(".q-text").innerHTML = q.text.replace(/\n/g, "<br>");
+    card.querySelector(".q-text").innerHTML = (q.text || "").replace(/\n/g, "<br>");
 
     questionsContainer.appendChild(card);
   });
